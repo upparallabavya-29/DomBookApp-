@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mini Book Management App - Home</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #f5f5f5;
+    }
+    .container {
+      text-align: center;
+      background: #ffffff;
+      padding: 40px 50px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+    h1 {
+      margin-bottom: 25px;
+      font-size: 28px;
+    }
+    button {
+      padding: 10px 24px;
+      font-size: 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background-color: #007bff;
+      color: #ffffff;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+    }
+    button:hover {
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Welcome to Book Management App</h1>
+    <button id="goAdminBtn">Go to Admin Page</button>
+  </div>
+
+  <script>
+    const goAdminBtn = document.getElementById("goAdminBtn");
+    goAdminBtn.addEventListener("click", function () {
+
+      window.location.href = "admin.html";
+    });
+  </script>
+</body>
+</html>

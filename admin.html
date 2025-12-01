@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mini Book Management App - Admin</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: #f5f5f5;
+      min-height: 100vh;
+    }
+    header {
+      background: #343a40;
+      color: #ffffff;
+      padding: 15px 25px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header h1 {
+      font-size: 22px;
+    }
+    .nav-btn {
+      padding: 8px 16px;
+      background: #007bff;
+      color: #ffffff;
+      border-radius: 5px;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .nav-btn:hover {
+      opacity: 0.9;
+    }
+    main {
+      max-width: 1000px;
+      margin: 25px auto 40px auto;
+      padding: 0 15px;
+    }
+    .section-card {
+      background: #ffffff;
+      padding: 20px 20px 25px 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+      margin-bottom: 20px;
+    }
+    .section-card h2 {
+      margin-bottom: 15px;
+      font-size: 20px;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px 16px;
+      margin-bottom: 18px;
+      align-items: end;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 5px;
+      border: 1px solid #cccccc;
+      font-size: 14px;
+    }
+    button,
+    .btn {
+      padding: 8px 16px;
+      border-radius: 5px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.12);
+    }
+    .btn-primary {
+      background-color: #28a745;
+      color: #ffffff;
+    }
+    .btn-secondary {
+      background-color: #007bff;
+      color: #ffffff;
+    }
+    .btn-danger {
+      background-color: #dc3545;
+      color: #ffffff;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 5px;
+    }
+    .toolbar select {
+      width: auto;
+      min-width: 160px;
+    }
+
+    #booksContainer {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .book-card {
+      background: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      padding: 12px 12px 15px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .book-card img {
+      width: 100px;
+      height: auto;
+      margin-bottom: 10px;
+    }
+    .book-info {
+      margin-bottom: 8px;
+    }
+    .book-info h3 {
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+    .book-info p {
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+    .no-books {
+      text-align: center;
+      color: #777777;
+      margin-top: 15px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Book Management Page</h1>
+    <a href="index.html" class="nav-btn">Back to Home</a>
+  </header>
+
+  <main>
+
+    <section class="section-card">
+      <h2>Add Book</h2>
+      <form id="bookForm">
+        <div>
+          <label for="titleInput">Title</label>
+          <input type="text" id="titleInput" placeholder="Enter book title" />
+        </div>
+        <div>
+          <label for="authorInput">Author</label>
+          <input type="text" id="authorInput" placeholder="Enter author name" />
+        </div>
+        <div>
+          <label for="categorySelect">Category</label>
+          <select id="categorySelect">
+            <option value="">Select category</option>
+            <option value="Fiction">Fiction</option>
+            <option value="Comedy">Comedy</option>
+            <option value="Technical">Technical</option>
+          </select>
+        </div>
+        <div>
+          <button type="submit" class="btn btn-primary" id="addBookBtn">
+            Add Book
+          </button>
+        </div>
+      </form>
+
+      <div class="toolbar">
+        <button class="btn btn-secondary" id="sortBtn">
+          Sort by Title A → Z
+        </button>
+
+        <div>
+          <label for="filterSelect">Filter by Category</label>
+          <select id="filterSelect">
+            <option value="All">All</option>
+            <option value="Fiction">Fiction</option>
+            <option value="Comedy">Comedy</option>
+            <option value="Technical">Technical</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="booksContainer"></div>
+      <p id="noBooksMsg" class="no-books">No books added yet.</p>
+    </section>
+  </main>
+
+  <script>
+    const IMAGE_URL =
+      "https://m.media-amazon.com/images/I/712B18P3InL._SY522_.jpg";
+
+    const books = [];
+    let isAscending = true;
+    let currentFilter = "All";
+
+    const bookForm = document.getElementById("bookForm");
+    const titleInput = document.getElementById("titleInput");
+    const authorInput = document.getElementById("authorInput");
+    const categorySelect = document.getElementById("categorySelect");
+    const booksContainer = document.getElementById("booksContainer");
+    const sortBtn = document.getElementById("sortBtn");
+    const filterSelect = document.getElementById("filterSelect");
+    const noBooksMsg = document.getElementById("noBooksMsg");
+
+    function renderBooks() {
+      booksContainer.innerHTML = "";
+
+      let visibleCount = 0;
+
+      books.forEach((book, index) => {
+        if (currentFilter !== "All" && book.category !== currentFilter) {
+          return; 
+        }
+
+        visibleCount++;
+
+        const card = document.createElement("div");
+        card.className = "book-card";
+
+        const img = document.createElement("img");
+        img.src = book.imageUrl;
+        img.alt = book.title;
+
+        const infoDiv = document.createElement("div");
+        infoDiv.className = "book-info";
+
+        const titleEl = document.createElement("h3");
+        titleEl.textContent = book.title;
+
+        const authorEl = document.createElement("p");
+        authorEl.textContent = "Author: " + book.author;
+
+        const categoryEl = document.createElement("p");
+        categoryEl.textContent = "Category: " + book.category;
+
+        infoDiv.appendChild(titleEl);
+        infoDiv.appendChild(authorEl);
+        infoDiv.appendChild(categoryEl);
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.className = "btn btn-danger";
+        deleteBtn.textContent = "Delete";
+        deleteBtn.dataset.index = index;
+
+        deleteBtn.addEventListener("click", function () {
+          const idx = Number(this.dataset.index);
+          books.splice(idx, 1);
+          renderBooks();
+        });
+
+        card.appendChild(img);
+        card.appendChild(infoDiv);
+        card.appendChild(deleteBtn);
+
+        booksContainer.appendChild(card);
+      });
+
+      if (visibleCount === 0) {
+        noBooksMsg.style.display = "block";
+      } else {
+        noBooksMsg.style.display = "none";
+      }
+    }
+
+ 
+    bookForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const title = titleInput.value.trim();
+      const author = authorInput.value.trim();
+      const category = categorySelect.value;
+
+      if (!title || !author || !category) {
+        alert("Please fill all fields before adding a book.");
+        return;
+      }
+
+      const newBook = {
+        title: title,
+        author: author,
+        category: category,
+        imageUrl: IMAGE_URL,
+      };
+
+      books.push(newBook);
+
+      bookForm.reset();
+      renderBooks();
+    });
+
+    sortBtn.addEventListener("click", function () {
+      books.sort(function (a, b) {
+        const t1 = a.title.toLowerCase();
+        const t2 = b.title.toLowerCase();
+
+        if (t1 < t2) return isAscending ? -1 : 1;
+        if (t1 > t2) return isAscending ? 1 : -1;
+        return 0;
+      });
+
+      isAscending = !isAscending;
+
+      sortBtn.textContent = isAscending
+        ? "Sort by Title A → Z"
+        : "Sort by Title Z → A";
+
+      renderBooks();
+    });
+
+    filterSelect.addEventListener("change", function () {
+      currentFilter = this.value;
+      renderBooks();
+    });
+
+    renderBooks();
+  </script>
+</body>
+</html>
